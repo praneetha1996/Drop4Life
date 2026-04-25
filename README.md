@@ -43,9 +43,10 @@ To achieve a premium, functional web application without incurring costs, we car
 
 ### 4. Emergency Alert System
 * *Enterprise Standard:* Twilio SMS API / SendGrid (Paid services per message).
-* **Our Solution: Python `smtplib` & Terminal Mocking**
-    * For the scope of the demo, emergency broadcast alerts instantly trigger rich terminal logs.
-    * The architecture is fully scaffolded using Python's built-in `smtplib`, allowing it to connect directly to a standard free Gmail account to send out emergency broadcast emails to all registered donors instantly.
+* **Our Solution: Twilio SMS + Console Fallback**
+    * Integrated **Twilio SMS API** to send real emergency text messages to matched blood group donors.
+    * When Twilio credentials are not configured, alerts fall back to console logging with full donor matching for demo purposes.
+    * Set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_PHONE_NUMBER` environment variables to enable real SMS.
 
 ### 5. Frontend UI/UX
 * **Vanilla HTML/CSS/JS + Bootstrap 5:** To avoid complex build tools and npm configurations, we leveraged Bootstrap via CDN.
@@ -56,9 +57,14 @@ To achieve a premium, functional web application without incurring costs, we car
 
 ## ⚙️ Features
 
-* **Multi-Role Authentication:** Uses `Flask-Login` and `Flask-Bcrypt` to securely hash passwords and manage sessions for two separate user roles: **Donors** and **Hospitals**.
-* **Donor Dashboard:** Tracks eligibility (calculating time since last donation), manages personal details, and displays a history of earned social points.
+* **Multi-Role Authentication:** Uses `Flask-Login` and `Flask-Bcrypt` to securely hash passwords and manage sessions for three user roles: **Donors**, **Hospitals**, and **Admin**.
+* **Admin Dashboard:** Protected admin panel to view and manage all users, donors, hospitals, blood requests, and donation records. Admin account is auto-seeded on first run (`admin@drop4life.com` / `admin123`).
+* **Editable Donor Profile:** Donors can update their personal and health details (DOB, weight, medical conditions, allergies, emergency contact) anytime from their dashboard.
+* **Donor Dashboard:** Tracks donation eligibility (90-day cooldown with next-eligible date), displays points, certificate tier progress, and full donation history.
+* **Points & Certificates:** Donors earn 50 points per donation. Certificate tiers unlock at milestones -- Bronze (100pts), Silver (300pts), Gold (500pts), Platinum (1000pts) -- with a printable certificate page.
+* **Donation Recording:** Hospitals can record donor visits from their dashboard, automatically awarding points and updating the donor's last donation date.
 * **Hospital Dashboard:** Allows authorized medical personnel to update live blood inventory (A+, B-, O+, etc.) and post Emergency Alerts straight to the system.
+* **SMS Emergency Alerts:** When a hospital posts an emergency blood request, the system matches all donors with the required blood group and sends SMS alerts via Twilio (or logs to console in demo mode).
 * **Interactive Discovery:** The `/find_blood` page allows users to filter by blood group and see hospitals plotted instantly on the map.
 
 ---
@@ -98,6 +104,18 @@ If you are a reviewer or a student setting this up for a local presentation:
 
 5. **View the App:**
    Open your browser and navigate to: `http://127.0.0.1:5000`
+
+6. **Default Admin Login:**
+   * Email: `admin@drop4life.com`
+   * Password: `admin123`
+
+7. **(Optional) Enable SMS Alerts:**
+   Set the following environment variables before running the app:
+   ```bash
+   export TWILIO_ACCOUNT_SID="your_sid"
+   export TWILIO_AUTH_TOKEN="your_token"
+   export TWILIO_PHONE_NUMBER="+1234567890"
+   ```
 
 ---
 
