@@ -159,14 +159,17 @@ def dashboard():
                 return redirect(url_for('dashboard'))
 
             elif 'post_request' in request.form and request_form.validate_on_submit():
-                new_req = BloodRequest(hospital_id=profile.id, blood_group=request_form.blood_group.data, units_required=request_form.units_required.data, urgency=request_form.urgency.data)
+                # Hospitals/blood banks can create requests, but ONLY admin can broadcast SMS.
+                new_req = BloodRequest(
+                    hospital_id=profile.id,
+                    blood_group=request_form.blood_group.data,
+                    units_required=request_form.units_required.data,
+                    urgency=request_form.urgency.data
+                )
                 db.session.add(new_req)
                 db.session.commit()
 
-                if new_req.urgency == 'emergency':
-                    send_emergency_alert(new_req.blood_group, profile.hospital_name, profile.address)
-
-                flash('Blood Request Posted Successfully', 'success')
+                flash('Blood Request Posted Successfully. Admin will review and broadcast alerts if needed.', 'success')
                 return redirect(url_for('dashboard'))
 
             elif 'record_donation' in request.form and donation_form.validate_on_submit():
@@ -253,9 +256,24 @@ def admin_dashboard():
     hospitals = HospitalProfile.query.all()
     blood_requests = BloodRequest.query.order_by(BloodRequest.request_date.desc()).limit(50).all()
     donations = DonationHistory.query.order_by(DonationHistory.donation_date.desc()).limit(50).all()
+    inventories = BloodInventory.query.order_by(BloodInventory.last_updated.desc()).limit(200).all()
     return render_template('admin_dashboard.html', title='Admin Panel',
                            users=users, donors=donors, hospitals=hospitals,
-                           blood_requests=blood_requests, donations=donations)
+                           blood_requests=blood_requests, donations=donations, inventories=inventories)
+
+
+@app.route("/admin/broadcast_request/<int:request_id>", methods=["POST"])
+@admin_required
+def admin_broadcast_request(request_id):
+    req = BloodRequest.query.get_or_404(request_id)
+    hospital = HospitalProfile.query.get(req.hospital_id)
+
+    # Admin is the only one allowed to broadcast SMS alerts.
+    send_emergency_alert(req.blood_group, hospital.hospital_name, hospital.address)
+    req.status = "broadcasted"
+    db.session.commit()
+    flash(f"Alert broadcasted for {req.blood_group} ({req.units_required} units).", "success")
+    return redirect(url_for("admin_dashboard"))
 
 
 @app.route("/admin/delete_user/<int:user_id>", methods=['POST'])

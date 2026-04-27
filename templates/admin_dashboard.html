@@ -46,6 +46,9 @@
             <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-hospitals">Hospitals</button>
         </li>
         <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-inventory">Inventory</button>
+        </li>
+        <li class="nav-item">
             <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-requests">Blood Requests</button>
         </li>
         <li class="nav-item">
@@ -156,6 +159,33 @@
             </div>
         </div>
 
+        <!-- Inventory -->
+        <div class="tab-pane fade" id="tab-inventory">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Hospital</th><th>Blood Group</th><th>Units</th><th>Last Updated</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for inv in inventories %}
+                                <tr>
+                                    <td class="fw-medium">{{ inv.hospital.hospital_name }}</td>
+                                    <td><span class="badge bg-danger rounded-pill px-3">{{ inv.blood_group }}</span></td>
+                                    <td class="fw-bold">{{ inv.units_available }}</td>
+                                    <td class="text-muted small">{{ inv.last_updated.strftime('%Y-%m-%d %H:%M') }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Blood Requests -->
         <div class="tab-pane fade" id="tab-requests">
             <div class="card border-0 shadow-sm">
@@ -164,7 +194,7 @@
                         <table class="table table-hover align-middle">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Date</th><th>Hospital</th><th>Blood Group</th><th>Units</th><th>Urgency</th><th>Status</th>
+                                    <th>Date</th><th>Hospital</th><th>Blood Group</th><th>Units</th><th>Urgency</th><th>Status</th><th>Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -184,6 +214,17 @@
                                         {% endif %}
                                     </td>
                                     <td><span class="badge bg-{{ 'success' if r.status == 'fulfilled' else 'warning' }}-subtle text-{{ 'success' if r.status == 'fulfilled' else 'warning' }}">{{ r.status|capitalize }}</span></td>
+                                    <td>
+                                        {% if r.status != 'broadcasted' %}
+                                        <form method="POST" action="{{ url_for('admin_broadcast_request', request_id=r.id) }}" style="display:inline;">
+                                            <button class="btn btn-sm btn-danger" {% if r.urgency != 'emergency' %}title="Broadcast anyway (not emergency)"{% endif %}>
+                                                <i class="fa-solid fa-paper-plane me-1"></i>Send SMS
+                                            </button>
+                                        </form>
+                                        {% else %}
+                                        <span class="badge bg-success">Broadcasted</span>
+                                        {% endif %}
+                                    </td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
